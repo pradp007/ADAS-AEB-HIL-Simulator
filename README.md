@@ -1,21 +1,14 @@
-# ADAS-AEB-HIL-Simulator
-Closed-loop Hardware-in-the-Loop (HIL) Autonomous Emergency Braking (AEB) simulator using Unity 6, Dual ESP32 ECUs, and a 500 kbps MCP2515 CAN Bus.
-
-
-
 # 🚗 Closed-Loop ADAS Autonomous Emergency Braking (AEB) HIL Simulator
 
-[![Unity](https://shields.io)](https://unity.com)
-[![ESP32](https://shields.io)](https://espressif.com)
-[![CAN Bus](https://shields.io)]()
-[![Standard](https://shields.io)]()
+**Tech Stack:** `Unity 6 (C#)` • `Dual ESP32 (C++)` • `ISO 11898 CAN Bus @ 500 kbps (MCP2515)` • `ISO 22839 AEB / FCW`
 
 A real-time **Hardware-in-the-Loop (HIL) test bench** for validating an **ISO 22839 Autonomous Emergency Braking (AEB)** and **Forward Collision Warning (FCW)** controller.
 
 A **1,400 kg (1.4-ton)** rigid-body vehicle with a **12-beam path-corridor 77 GHz radar model** running at **50 Hz** in **Unity 6** communicates over a USB-to-CAN gateway with two physical **ESP32** microcontrollers networked via **MCP2515 CAN controllers** at **500 kbps**. Braking commands computed on the standalone Brake ECU feed back into the virtual vehicle in real time to close the control loop.
 
----
+> 🎬 **Hardware & Simulation Demo:** Check the [`Media/`](Media/) folder in this repository for the split-screen HIL test video showing the Unity 6 simulator running alongside the physical Dual-ESP32 CAN bus breadboard.
 
+---
 
 ## 📊 Closed-Loop HIL Validation Telemetry (`50 Hz`)
 
@@ -114,7 +107,7 @@ A **1,400 kg (1.4-ton)** rigid-body vehicle with a **12-beam path-corridor 77 GH
 │   └── PedestrianCutIn.cs         # Proximity-triggered lateral pedestrian crossing scenario
 ├── Firmware/
 │   ├── Gateway_ECU.ino            # ESP32 #1 non-blocking USB-to-CAN (0x101 / 0x201) bridge
-│   └── Brake_ECU.ino              # ESP32 #2 standalone AEB/FCW controller + SSD1306 OLED HMI
+│   └── AEB_ECU.ino              # ESP32 #2 standalone AEB/FCW controller + SSD1306 OLED HMI
 ├── Telemetry/
 │   ├── ADAS_Test_Log.csv          # Sample 50 Hz closed-loop test run log
 │   └── aeb_hil_telemetry_plot.png # Speed, radar distance, and brake command validation chart
@@ -122,7 +115,6 @@ A **1,400 kg (1.4-ton)** rigid-body vehicle with a **12-beam path-corridor 77 GH
 │   └── ADAS_HIL_Demo.mp4         # Split-screen hardware & simulation validation recording
 └── README.md
 ```
-
 
 ---
 
@@ -146,4 +138,3 @@ A **1,400 kg (1.4-ton)** rigid-body vehicle with a **12-beam path-corridor 77 GH
 * **End-to-End (E2E) Frame Protection:** Adding a 4-bit rolling Alive Counter and CRC-8 checksum into bytes `6–7` of CAN ID `0x101`.
 * **CAN Watchdog Timeout:** Entering a fail-safe degraded state on Node 2 if `0x101` frames stall for `>100 ms`.
 * **Adaptive Surface Friction (`μ`):** Hardware toggle for **Dry (`8.0 m/s²`)** vs. **Wet (`4.0 m/s²`)** stopping distance profiles.
-
