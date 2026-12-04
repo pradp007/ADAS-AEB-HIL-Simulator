@@ -6,13 +6,13 @@ A real-time **Hardware-in-the-Loop (HIL) test bench** for validating an **ISO 22
 
 A **1,400 kg (1.4-ton)** rigid-body vehicle with a **12-beam path-corridor 77 GHz radar model** running at **50 Hz** in **Unity 6** communicates over a USB-to-CAN gateway with two physical **ESP32** microcontrollers networked via **MCP2515 CAN controllers** at **500 kbps**. Braking commands computed on the standalone Brake ECU feed back into the virtual vehicle in real time to close the control loop.
 
-> 🎬 **Hardware & Simulation Demo:** Check the [`Media/`](Media/) folder in this repository for the split-screen HIL test video showing the Unity 6 simulator running alongside the physical Dual-ESP32 CAN bus breadboard.
+> 🎬 **Hardware & Simulation Demo:** Check the [Media/](ADAS_HIL_AEB/Media/) folder in this repository for the split-screen HIL test video showing the Unity 6 simulator running alongside the physical Dual-ESP32 CAN bus breadboard.
 
 ---
 
 ## 📊 Closed-Loop HIL Validation Telemetry (`50 Hz`)
 
-![Closed-Loop HIL AEB Validation](Telemetry/aeb_hil_telemetry_plot.png)
+![Closed-Loop HIL AEB Validation](ADAS_HIL_AEB/Telemetry/aeb_hil_telemetry_plot.png)
 
 * **Event Trigger (`Sample 25`):** Pedestrian enters the `±1.05 m` ego lane corridor at `14.5 m` ahead while cruising at `45 km/h`.
 * **ECU Response:** Brake ECU (`ESP32 #2`) computes critical `TTC < 1.35 s` and broadcasts `100%` brake torque over CAN (`ID 0x201`).
