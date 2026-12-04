@@ -32,6 +32,20 @@ A **1,400 kg (1.4-ton)** rigid-body vehicle with a **12-beam path-corridor 77 GH
 
 ---
 
+## 🧠 ISO 22839 Control Logic & State Machine (`AEB_ECU.ino`)
+
+At every `20 ms` (`50 Hz`) cycle, the standalone Brake ECU (`ESP32 #2`) computes **Time-to-Collision** ($\text{TTC} = \frac{d}{v_{\text{rel}}}$) and **Kinematic Stopping Distance** ($d_{\text{stop}} = \frac{v^2}{2a}$, where $a = 8.0\text{ m/s}^2$) to execute a 3-state intervention ladder:
+
+| State ID | Stage | Activation Threshold | Brake Torque (`BrakeCmd`) | HMI & Actuator Response |
+| :---: | :--- | :--- | :---: | :--- |
+| **`0`** | **SAFE** (Monitoring) | $\text{TTC} \ge 2.4\text{ s}$ and $d > d_{\text{stop}} + 10\text{ m}$ (or Reverse / Crawl $\le 10\text{ km/h}$) | `0%` (`0.0`) | OLED displays `[D]/[R]` gear, speed, distance & `ADAS OK`; LEDs & buzzer OFF |
+| **`1`** | **FCW** (Warning + Pre-Brake) | $\text{TTC} < 2.4\text{ s}$ or $d \le d_{\text{stop}} + 10\text{ m}$ | `25%` (`0.25`) | Haptic brake pre-fill (`2,800 N`), OLED `WARNING!`, flashing LEDs, `1.8 kHz` pulsed tone |
+| **`2`** | **AEB** (Emergency Braking) | $\text{TTC} < 1.35\text{ s}$ or $d \le d_{\text{stop}} + 4\text{ m}$ | `100%` (`1.00`) | Full braking (`11,200 N`) latched to **`0.0 km/h` standstill**, inverted OLED alert, solid LEDs, `2.8 kHz` alarm |
+
+* **Direct-to-AEB Cut-In Escalation:** During a sudden lateral pedestrian cut-in where the target enters the `±1.05 m` lane corridor already inside the critical $\text{TTC} < 1.35\text{ s}$ envelope, the controller bypasses Stage 1 (`FCW`) and fires `100%` AEB on the very first frame.
+* **Standstill Latch & Auto-Release:** Once `State 2` triggers, braking remains latched even as `TTC` rises near `0 km/h`, releasing automatically only after the vehicle reaches a standstill or the obstacle clears the path corridor.
+
+
 ## 🏗️ System Architecture (50 Hz Closed Loop)
 
 ```text
